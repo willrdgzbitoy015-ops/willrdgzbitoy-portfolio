@@ -266,7 +266,132 @@ WB.PROJECTS = {
       },
     ],
   },
+
+  radabadi: {
+    title: 'RadaBadi',
+    tag: 'Web app',
+    lead: 'A simple web app that tells students how much they can safely spend today, so their baon lasts until the next one arrives.',
+    badges: [
+      { label: 'Solo project' },
+      { label: 'Live demo', tone: 'ok' },
+      { label: 'No framework, no build step' },
+    ],
+    tech: ['HTML and CSS', 'JavaScript', 'localStorage', 'Git and GitHub'],
+    repo: 'https://github.com/willrdgzbitoy015-ops/radabadi',
+    live: 'https://willrdgzbitoy015-ops.github.io/radabadi/',
+    cover: 'images/radabadi-phone-1200.webp',
+    sections: [
+      {
+        kind: 'text',
+        heading: 'Overview',
+        body: 'Most budget apps only show what you already spent. RadaBadi answers the question a student actually has at lunch: **"How much can I still spend today?"** It splits what is left of the baon (allowance) evenly across the days until the next one arrives. The name: **"Rada"** means "let\'s go", and RadaBadi is your daily baon buddy.',
+      },
+      {
+        kind: 'challenges',
+        heading: 'Challenges',
+        items: [
+          {
+            icon: 'db',
+            title: 'Peso math that never drifts',
+            text: 'Money is stored in centavos (whole numbers), so totals never show floating-point errors like 0.1 + 0.2 = 0.30000000000000004.',
+          },
+          {
+            icon: 'shield',
+            title: 'No account, no lost data',
+            text: 'Everything stays in the browser. Saved data has a version number and an automatic upgrade, backups are checked field by field before a restore, and damaged data is kept, not deleted.',
+          },
+          {
+            icon: 'phone',
+            title: 'Made for one hand at lunch',
+            text: 'A big "Add expense" button where your thumb is, one-tap buttons for your most-used expenses, bottom-sheet dialogs and 44px tap targets.',
+          },
+        ],
+      },
+      {
+        kind: 'list',
+        heading: 'How the daily budget works',
+        ordered: true,
+        items: [
+          'Set your baon amount and the date your next one arrives.',
+          'RadaBadi splits what is left evenly across the days left, including today.',
+          'Every expense you log lowers **Safe to spend today** right away.',
+          "Go over today's budget and it tells you the new daily limit from tomorrow.",
+          'When the next baon comes, the old one moves to history, and leftover money can carry over.',
+        ],
+      },
+      {
+        kind: 'text',
+        heading: 'The formula',
+        body: '**Safe today = (total baon − spent before today) ÷ days left (including today) − spent today.** Example: ₱1,500 for 7 days, with ₱427 spent in the first 3 days, leaves ₱1,073 with 4 days to go: a daily budget of ₱268.25.',
+      },
+      {
+        kind: 'list',
+        heading: 'What it does',
+        items: [
+          '**Overall pace**: says On track, Spending fast or Over budget, and warns about the day the money runs out at the current rate',
+          'One-tap quick add for repeat expenses, like "Jeep fare ₱13"',
+          'Edit and delete expenses, with a few seconds to undo a delete',
+          'A daily spending chart and a breakdown by category: Food, Transport, School needs, Load / Data, Others',
+          'Add extra money mid-period and carry leftover money into the next baon',
+          'Baon history that shows how much you saved or overspent',
+          'Back up and restore as a file, or export expenses to CSV for Excel or Google Sheets',
+          'Light and dark mode, keyboard and screen reader support',
+        ],
+      },
+      {
+        kind: 'table',
+        heading: 'Under the hood',
+        rows: [
+          {
+            term: 'Local dates',
+            desc: 'Dates are built from their parts, so a day never slips because of time zones.',
+          },
+          {
+            term: 'textContent',
+            desc: 'What you type is never inserted as HTML, which prevents XSS.',
+          },
+          {
+            term: 'Data migration',
+            desc: 'Data saved by the first version is upgraded automatically, so nobody loses anything after an update.',
+          },
+          {
+            term: 'CSV export',
+            desc: "A note like =SUM(A1) is exported as text, so Excel won't run it.",
+          },
+          {
+            term: '<dialog>',
+            desc: 'Pop-ups keep keyboard focus inside, close on Esc, and give focus back to the button that opened them.',
+          },
+          {
+            term: 'Reduced motion',
+            desc: 'With "reduce motion" turned on, things fade instead of move.',
+          },
+        ],
+      },
+      {
+        kind: 'text',
+        heading: 'Status',
+        body: 'Live on GitHub Pages since November 2026. It runs by opening index.html: no install, no build step. Next ideas: install it on a phone as an offline app (PWA), custom categories and weekly or monthly summaries. Code on GitHub: github.com/willrdgzbitoy015-ops/radabadi.',
+      },
+      {
+        kind: 'gallery',
+        heading: 'Screenshot Gallery',
+        shots: [
+          { src: 'images/radabadi-phone-1200.webp', caption: 'On a phone, in light and dark mode' },
+          { src: 'images/radabadi-dashboard-1200.webp', caption: 'Dashboard on a computer' },
+          {
+            src: 'images/radabadi-flow-1200.webp',
+            caption: 'Adding an expense, going over budget, and past baon',
+          },
+          {
+            src: 'images/radabadi-expenses-1200.webp',
+            caption: 'Expenses by day and where the money went',
+          },
+        ],
+      },
+    ],
+  },
 }
 
 /* The order of the "Next project" link at the bottom of each page. */
-WB.PROJECT_ORDER = ['smartfine', 'underground', 'rubens']
+WB.PROJECT_ORDER = ['smartfine', 'underground', 'rubens', 'radabadi']

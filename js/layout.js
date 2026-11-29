@@ -84,19 +84,21 @@
   /* ---------- 2. Mobile menu ---------- */
   const menuButton = $('#menu-btn')
   const panel = $('#menu-panel')
-  const ICON_MENU =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
-  const ICON_CLOSE =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  // The button holds both icons; CSS shows one of them from aria-expanded (section 4).
+  // (The icon used to be swapped on every click. That removed the very element the finger
+  // or mouse had pressed, so the "click outside closes the menu" check below no longer
+  // found it inside the navbar and closed the menu in the same click: it never opened.)
+  menuButton.innerHTML = // fixed icon markup, not user text
+    '<svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
+    '<svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 
   const menuIsOpen = () => !panel.hidden
 
   function setMenu(open) {
     panel.hidden = !open
-    // aria-expanded tells screen readers whether the menu is open.
+    // aria-expanded tells screen readers whether the menu is open (and picks the icon).
     menuButton.setAttribute('aria-expanded', String(open))
     menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
-    menuButton.innerHTML = open ? ICON_CLOSE : ICON_MENU // fixed icon markup, not user text
     // The page behind must not scroll while the menu covers it.
     document.body.classList.toggle('locked', open)
   }
@@ -111,9 +113,13 @@
       menuButton.focus()
     }
   })
-  // A click outside the menu and the navbar closes it too.
+  // A click outside the menu and the navbar closes it too. composedPath() is the list of
+  // elements the click passed through, saved when it started, so it still works if a
+  // button swaps its icon during the click (the theme button does).
+  const navBar = $('.nav-bar')
   document.addEventListener('click', (event) => {
-    if (menuIsOpen() && !event.target.closest('#menu-panel, .nav-bar')) setMenu(false)
+    const path = event.composedPath()
+    if (menuIsOpen() && !path.includes(panel) && !path.includes(navBar)) setMenu(false)
   })
   // Widening the window past the mobile breakpoint closes it (same 1100px as the CSS).
   window.matchMedia('(min-width: 1101px)').addEventListener('change', (event) => {

@@ -121,7 +121,12 @@ window.WB = window.WB || {}
     // Radius that reaches the farthest corner of the screen, so the circle covers everything.
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
 
+    // "vt-theme" marks this transition as the theme switch, so the CSS turns off the
+    // browser's cross-fade only here (page changes keep theirs, see css/styles.css section 2).
+    root.classList.add('vt-theme')
     const transition = document.startViewTransition(() => setTheme(next, true))
+    const done = () => root.classList.remove('vt-theme')
+    transition.finished.then(done, done) // runs whether it finished or was skipped
     transition.ready
       .then(() => {
         root.animate(

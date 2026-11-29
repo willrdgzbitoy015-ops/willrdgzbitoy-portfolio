@@ -17,6 +17,7 @@
     live: 'Visit Site',
     contact: 'Contact Me',
     next: 'Next project',
+    jump: 'On this page',
     soon: '[screenshot coming soon]',
     missingTitle: 'Project not found',
     missingText: "This project link doesn't exist. Pick one from the list on the home page.",
@@ -53,10 +54,12 @@
       items = [{ src: project.cover, alt: project.title, caption: project.title }, ...items]
       start = 0
     }
+    // No "reveal" fade-up: the cover is the page's main picture, so it shows at once (and a
+    // project card can morph into it, see the view transition at the end of this file).
     const button = el(
       'button',
       {
-        class: 'proj-thumb pp-cover thumb-shot reveal',
+        class: 'proj-thumb pp-cover thumb-shot',
         type: 'button',
         'aria-label': TEXT.preview + ': ' + project.title,
       },
@@ -77,9 +80,42 @@
     }))
   }
 
+  /** Phones only: a bar that fills as you swipe the row above it (CSS section 16).
+      --start is one card's share of the bar. */
+  const swipeBar = (count) =>
+    el(
+      'div',
+      { class: 'swipe-bar', 'aria-hidden': 'true', style: '--start: ' + 1 / count },
+      el('span'),
+    )
+
+  /** An id for a section from its heading: "How it works" -> "sec-how-it-works". */
+  const sectionId = (heading) =>
+    'sec-' +
+    heading
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+
+  /* "On this page" (phones only, CSS section 16): a row of links, one per section, so a
+     long page is one tap from any part. Plain #links: the browser scrolls there. */
+  function jumpNav() {
+    return el(
+      'nav',
+      { class: 'pp-jump', 'aria-label': TEXT.jump },
+      ...project.sections.map((block) =>
+        el('a', { href: '#' + sectionId(block.heading) }, block.heading),
+      ),
+    )
+  }
+
   /* ---------- One section of the page, depending on its `kind` ---------- */
   function section(block) {
-    const wrap = el('section', { class: 'pp-section reveal' }, el('h2', {}, block.heading))
+    const wrap = el(
+      'section',
+      { class: 'pp-section reveal', id: sectionId(block.heading) },
+      el('h2', {}, block.heading),
+    )
 
     if (block.kind === 'text') {
       wrap.append(el('p', { class: 'pp-text' }, rich(block.body)))
@@ -98,6 +134,7 @@
             ),
           ),
         ),
+        swipeBar(block.items.length),
       )
     } else if (block.kind === 'list') {
       const items = block.items.map((text) => el('li', {}, rich(text)))
@@ -114,7 +151,7 @@
       )
       wrap.append(el('table', { class: 'sec-table' }, el('tbody', {}, ...rows)))
     } else if (block.kind === 'gallery') {
-      wrap.append(gallery(block.shots))
+      wrap.append(gallery(block.shots), swipeBar(block.shots.length))
     }
     return wrap
   }
@@ -238,6 +275,7 @@
           actions,
         ),
         cover(),
+        jumpNav(),
       ),
     )
     const body = el('div', { class: 'wrap pp-body' }, ...project.sections.map(section), nextLink())
@@ -248,4 +286,21 @@
   }
 
   render()
+
+  /* ---------- Arriving from a project card: the card's picture grows into the cover ----------
+     A cross-document view transition (the @view-transition rule in css/styles.css). On the
+     home page, js/sections.js named the tapped card's picture "project-cover"; giving this
+     page's cover the same name tells the browser they are the same thing, so it animates the
+     small picture into the big one. "pagereveal" fires just before this page is first shown;
+     project.html loads this script with blocking="render", so the cover already exists.
+     The name is removed afterwards so it can't get in the way of the theme switch. */
+  window.addEventListener('pagereveal', (event) => {
+    const cover = main.querySelector('.pp-cover')
+    if (!event.viewTransition || !cover) return
+    cover.style.viewTransitionName = 'project-cover'
+    const clear = () => {
+      cover.style.viewTransitionName = ''
+    }
+    event.viewTransition.finished.then(clear, clear) // whether it finished or was cancelled
+  })
 })()

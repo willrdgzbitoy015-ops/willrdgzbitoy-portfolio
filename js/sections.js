@@ -2,6 +2,7 @@
   SECTIONS: the interactive parts of the home page.
     1. Skills: the filter pills (with a sliding animation)
        and the brand-colored light that follows the mouse over a card
+    2. Projects: the card-to-page view transition (picture grows into the cover)
 */
 ;(function () {
   const { $, $$, reducedMotion } = WB
@@ -92,4 +93,27 @@
   })
 
   applyFilter('all', false)
+
+  /* ---------- 2. Projects: the tapped card's picture grows into the project page's cover ----------
+     A cross-document view transition (the @view-transition rule in css/styles.css), in
+     browsers that have it, on a served site (not a file opened by double-click) and not with
+     reduced motion. "pageswap" fires on this page just before the browser leaves it: we give
+     the tapped card's picture the name "project-cover", js/project-page.js gives the new
+     page's cover the same name, and the browser morphs one into the other. The name is set
+     only for this one page change, so it can't get in the way of the theme switch. */
+  const projectThumbs = $$('.proj-thumb')
+  window.addEventListener('pageswap', (event) => {
+    if (!event.viewTransition || !event.activation) return
+    const to = new URL(event.activation.entry.url)
+    const link = $$('.proj-link').find(
+      (a) => new URL(a.href).searchParams.get('p') === to.searchParams.get('p'),
+    )
+    if (!link || !to.pathname.endsWith('project.html')) return
+    link.querySelector('.proj-thumb').style.viewTransitionName = 'project-cover'
+  })
+  // Coming back with the Back button can restore this page from memory with the name still
+  // set, so clear it whenever the page is shown again.
+  window.addEventListener('pageshow', () => {
+    for (const thumb of projectThumbs) thumb.style.viewTransitionName = ''
+  })
 })()

@@ -12,7 +12,7 @@ web
 - **After the battle (confirmed 2026-11-17):**
   - **Internships and jobs:** OJT coordinators, recruiters and employers. They read the projects, download the resume and get in touch.
   - **Local clients:** people and small businesses in Leyte who might hire Will to build a website or system, as Ruben's Photography did.
-- The site is in English (the English/Bisaya toggle was removed on 2026-11-26, Will's request). Local touches stay as plain text: the Tagalog phrase "wala nang papel-papel" in About and the Bisaya thank-you in the footer, shown with its English.
+- The site is in English (the English/Bisaya toggle was removed on 2026-11-26, Will's request). The local touch that stays is the Bisaya thank-you in the footer, shown with its English ("wala nang papel-papel" and the fun fact were removed from About on 2026-11-29, Will's request).
 
 ## Product Purpose
 
@@ -31,6 +31,7 @@ Success means:
 - **SmartFine:** school fines move from paper logbooks to a QR scan, an instant notice and payment through GCash.
 - **Underground Apparel POS:** a clothing shop's sales, stock by color and size, suppliers and payroll.
 - **Ruben's Photography:** a Palompon photographer's showcase site, where every "Book" button opens Messenger.
+- **RadaBadi:** a student's baon (allowance) budget worked out for today: how much can still be spent so the money lasts until the next baon. Live on GitHub Pages.
 
 What another portfolio cannot honestly copy: these are real projects for real users in Palompon, Leyte; the photos are of Will himself. The current headline line, "I build systems that replace paper.", states this. Its final wording is still open.
 
@@ -77,18 +78,18 @@ What another portfolio cannot honestly copy: these are real projects for real us
 ## Brand Commitments
 
 - **Name:** Will R. Bitoy. The short mark is "Will." and it is the only brand in the navbar: the bird-shaped "W" logo was removed from the site on 2026-11-21 (Will's request). Since 2026-11-26 the browser-tab icon (`favicon.svg`) is "W." in the same style as "Will." (white W, violet dot, navy tile).
-- **Voice: playful and honest** (confirmed 2026-11-17). Friendly English with a light local touch: "wala nang papel-papel" (no more paperwork) in About, and the "lumpia recipe" fun fact. "Anong gentle gentle?" and the "Why IT?" quote were removed on 2026-11-26 (Will's request). Facts stay plain and accurate, with no hype and no made-up claims.
+- **Voice: playful and honest** (confirmed 2026-11-17). Friendly English with a light local touch (the footer's "Salamat sa pagbisita!"). "Anong gentle gentle?" and the "Why IT?" quote were removed on 2026-11-26, and "wala nang papel-papel" and the "lumpia" fun fact on 2026-11-29 (Will's requests). Facts stay plain and accurate, with no hype and no made-up claims.
 - **Photos:** only Will's own. The hero is the gloves photo; don't swap it unless Will asks.
 - **Binding reference:** the structure and interactions follow a reference portfolio Will chose, except its lanyard / hanging ID card (see "Scope changes" in `CLAUDE.md`). Every word, photo, project and the logo are Will's own, so the site has to read as inspired by the reference, not a clone of it.
 
 ## Evidence on Hand
 
 - **Project facts:** `js/data/projects.js` (structure and words) and `index.html`.
-- **Real screenshots:** all three projects (`images/`). SmartFine and the POS were captured from scratch copies with made-up demo data (2026-11-21); Ruben's Photography from its live site (retaken 2026-11-26).
+- **Real screenshots:** all four projects (`images/`). SmartFine and the POS were captured from scratch copies with made-up demo data (2026-11-21); Ruben's Photography from its live site (retaken 2026-11-26); RadaBadi from Will's own folder with the app's built-in sample data in a throwaway browser profile (2026-11-29).
 - **Resume:** `will-bitoy-resume.pdf`. It is Will's own document and names employers; the site's own text still uses job titles only.
 - **Photos:** the hero gloves cut-out (`images/hero-*.webp`) and the About sunset photo.
 - **Link preview image:** `og-image.png`.
-- **Public code:** both have public repos (POS: `kishakylepc-ui/CompAcc_POS`, SmartFine: `willrdgzbitoy015-ops/Smartfine`).
+- **Public code:** three have public repos (POS: `kishakylepc-ui/CompAcc_POS`, SmartFine: `willrdgzbitoy015-ops/Smartfine`, RadaBadi: `willrdgzbitoy015-ops/radabadi`).
 - **Do not make these up:** testimonials or reviews of Will, client quotes, usage numbers or other metrics, live links that don't exist yet, certificate images, or employer names.
 
 ## Product Principles

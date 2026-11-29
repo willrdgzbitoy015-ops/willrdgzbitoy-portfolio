@@ -44,6 +44,9 @@
   --accent-soft: rgba(91, 71, 232, 0.1);
   --accent-line: rgba(91, 71, 232, 0.38);
   --cyan: #0e7490;
+  /* cyan text that sits on the page itself, not on a card (the phone timeline): the Day
+     color clouds behind it need the deeper shade to stay above 4.5:1 */
+  --cyan-on-page: #0b6077;
   --g1: #3b5bdb;
   --g2: #7c3aed;
   --g3: #0891b2;
@@ -127,6 +130,7 @@
   --accent-soft: rgba(124, 108, 255, 0.14);
   --accent-line: rgba(124, 108, 255, 0.5);
   --cyan: #22d3ee;
+  --cyan-on-page: #22d3ee;
   --g1: #5b8cff;
   --g2: #9b6bff;
   --g3: #22d3ee;
@@ -185,11 +189,26 @@ html {
 }
 /* Day/Night switch: the browser takes a picture of the old page, and js/core.js grows the
    new theme over it as a circle from the theme button (View Transitions API). These two
-   lines stop the browser's default cross-fade so only the circle plays. */
-::view-transition-old(root),
-::view-transition-new(root) {
+   lines stop the browser's default cross-fade so only the circle plays. "vt-theme" is on
+   <html> only during the theme switch, so page changes (below) keep their cross-fade. */
+.vt-theme::view-transition-old(root),
+.vt-theme::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+/* Page changes (home <-> project pages) use a cross-document view transition: the browser
+   cross-fades the two pages instead of flashing white, and a tapped project card's picture
+   grows into the project page's cover (named "project-cover" by js/sections.js and
+   js/project-page.js). The switch that turns it on, "@view-transition { navigation: auto }",
+   is added by the small script in the <head> of both pages, only on a served site and
+   without reduced motion. Browsers without it simply change pages. Timing: */
+::view-transition-group(project-cover) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
 }
 body {
   margin: 0;
@@ -647,6 +666,11 @@ ol {
 .nav .menu-btn {
   display: none;
 }
+/* The hamburger holds two icons (js/layout.js); aria-expanded decides which one shows. */
+.menu-btn[aria-expanded='true'] .i-open,
+.menu-btn[aria-expanded='false'] .i-close {
+  display: none;
+}
 /* Mobile menu: a rounded panel under the pill */
 .panel {
   pointer-events: auto;
@@ -780,6 +804,14 @@ ol {
 .iconbtn.sm svg {
   width: 16px;
   height: 16px;
+}
+/* Touch screens: every icon button is at least 44px, the size a fingertip needs
+   (36-40px is fine for a mouse). min-* never shrinks the bigger ones. */
+@media (pointer: coarse) {
+  .iconbtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 /* Filter pills (Skills) */
 .pills {
@@ -940,6 +972,19 @@ ol {
     margin-bottom: 40px;
   }
 }
+/* Phones: less empty space between sections (six sections x 2 gaps add up fast). */
+@media (max-width: 560px) {
+  .section {
+    padding-block: 60px;
+  }
+  .sec-head {
+    margin-bottom: 30px;
+  }
+  .sec-sub {
+    margin-top: 10px;
+    font-size: 15.5px;
+  }
+}
 
 /* ---------- 7. HERO ---------- */
 .hero {
@@ -961,10 +1006,15 @@ ol {
   line-height: 1.04;
   letter-spacing: -0.045em;
 }
+/* The name never splits across lines ("Will / R. Bitoy"): "Hi, I'm" wraps above it instead.
+   On narrow phones the heading shrinks with the screen so the whole name still fits. */
 .hero-copy h1 .grad-text {
-  /* the gradient keeps flowing across both lines of the name */
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .hero-copy h1 {
+    font-size: min(2.6rem, 10.6vw);
+  }
 }
 /* Course · role on one line; on phones the two parts stack and the dot hides. */
 .hero-role {
@@ -979,7 +1029,14 @@ ol {
 .hero-role .sep {
   opacity: 0.6;
 }
-@media (max-width: 560px) {
+/* When the text column is narrower than the one-line role (about 550px: phones, and the
+   two-column hero between ~960 and ~1180px), the two parts stack and the dot hides, so it
+   never dangles at the end of a line. A container query measures the column itself, not
+   the screen. */
+.hero-copy {
+  container-type: inline-size;
+}
+@container (max-width: 560px) {
   .hero-role {
     flex-direction: column;
   }
@@ -1183,10 +1240,122 @@ ol {
     width: min(84%, 400px);
   }
 }
+/* "See my work" is a phones-only button (see below). */
+.hero-work {
+  display: none;
+}
+/* Phones (structure inspired by a classmate's mobile portfolio, in this site's own look):
+   the photo comes first and bigger, the name is large under it, the first sentence reads
+   like a headline, and the buttons are one full-width main action, "See my work" (scrolls
+   to Projects), with Download CV and Contact Me as two equal outlined buttons under it.
+   GitHub and LinkedIn are in the Contact section and the footer. 50px tall buttons. */
 @media (max-width: 520px) {
+  .hero {
+    padding-block: calc(var(--nav-h) + 20px) 48px;
+  }
+  .hero-grid {
+    gap: 0;
+  }
+  .hero-visual {
+    order: -1; /* photo first */
+    width: 100%;
+  }
+  /* A cinematic fade: the circle and the photo dissolve into the page towards the bottom,
+     so the name below sits on a clean background instead of on the circle's edge. (Masks
+     make them transparent, so it works on both themes' backgrounds.) */
+  .orb {
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 88%);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 88%);
+  }
+  .hero-photo {
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+  }
+  /* The dashed ring's lower arc ran right behind "Hi, I'm": left out on phones. */
+  .orb-ring {
+    display: none;
+  }
+  /* The app tiles frame the head and shoulders, clear of the faded part and the name. */
+  .tile.alight {
+    top: 8%;
+    left: 1%;
+  }
+  .tile.canva {
+    top: 3%;
+    right: 6%;
+  }
+  .tile.capcut {
+    top: 40%;
+    bottom: auto;
+    left: 0;
+  }
+  .tile.vscode {
+    top: 28%;
+    right: 0;
+  }
+  .tile.lightroom {
+    top: 52%;
+    bottom: auto;
+    right: 3%;
+  }
+  /* Only the role on phones: the course line is left out here (Will, 2026-11-30). */
+  .hero-role > span:first-child,
+  .hero-role .sep {
+    display: none;
+  }
+  /* The text starts over the photo's faded bottom edge, so photo and name read as one. */
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    margin-top: -44px;
+  }
+  .hero-copy h1 {
+    font-size: min(4.2rem, 16vw);
+    line-height: 0.98;
+  }
+  .hero-copy h1 > span:first-child {
+    display: block;
+    margin-bottom: 6px;
+    font-size: min(1.75rem, 6.7vw); /* about 0.42 of the name's size */
+    letter-spacing: -0.02em;
+  }
+  .hero-sub strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .hero-cta {
+    margin-top: 26px;
+    gap: 10px;
+  }
   .hero-cta .btn {
-    flex: 1 1 calc(50% - 10px);
+    flex: 1 1 0;
     justify-content: center;
+    min-height: 50px;
+    padding-inline: 14px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .hero-cta .hero-work {
+    display: inline-flex;
+    flex-basis: 100%;
+  }
+  .hero-cta .hero-social {
+    display: none;
+  }
+  /* "See my work" is the main button here, so Download CV takes the outlined look. */
+  .hero-cta [data-resume],
+  .hero-cta [data-resume]:hover {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--raise);
+  }
+  /* The page clearly continues below, so no bouncing arrow on phones. */
+  .scroll-down {
+    display: none;
   }
 }
 
@@ -1200,12 +1369,6 @@ ol {
 .about-main > p {
   color: var(--muted);
   font-size: 16.5px;
-}
-.about-main > p + p {
-  margin-top: 14px;
-}
-.about-main em {
-  color: var(--ink);
 }
 .info-list {
   display: grid;
@@ -1373,7 +1536,34 @@ a.contact-item:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 400px) {
+/* Phones: keep two columns (8 full-width rows took most of a screen) with smaller tiles.
+   Long names wrap onto two lines; "Development", the longest word, still fits at 360px. */
+@media (max-width: 560px) {
+  .interests {
+    padding: 16px 14px;
+  }
+  .interest-grid {
+    gap: 8px;
+  }
+  .interest-grid li {
+    gap: 8px;
+    min-height: 50px;
+    padding: 8px 10px 8px 8px;
+    font-size: 13.5px;
+  }
+  .interest-grid .ic {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+  .interest-grid .ic svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+/* Very small phones (320px): "Development" no longer fits in half the panel. */
+@media (max-width: 350px) {
   .interest-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1473,11 +1663,40 @@ a.contact-item:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Phones: the six cards are a swipe row (see "Swipe rows on phones" at the end of section
+   16). Here only the cards themselves: smaller logo, less padding, "Used in" at the bottom. */
 @media (max-width: 640px) {
   .core-grid {
-    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 48px;
+  }
+  .skill-card.core-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 16px 14px;
+  }
+  /* "Used in" sits at the bottom, so it lines up across cards of different lengths */
+  .core-card .used {
+    margin-top: auto;
+  }
+  .core-top {
     gap: 12px;
-    margin-bottom: 64px;
+  }
+  .core-top .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+  .core-top .logo img {
+    width: 25px;
+    height: 25px;
+  }
+  .core-top .logo.pair img {
+    width: 17px;
+    height: 17px;
+  }
+  .used {
+    padding-top: 10px;
   }
 }
 /* Flex instead of grid, so a row that isn't full (the last one, or a filtered set) sits
@@ -1494,48 +1713,47 @@ a.contact-item:focus-visible {
   flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
   min-width: 0;
 }
-/* From tablet width up, each small card is one compact row: the logo on the left, the
-   name and its category stacked on the right. 30 skills then take about half the height
-   and the list reads like a list. (Phones keep the stacked card: next to a logo, a long
-   word like "Troubleshooting" would not fit in half a phone screen.) */
-@media (min-width: 641px) {
-  .skill-grid > .skill-card {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 14px;
-    row-gap: 3px;
-    align-content: center;
-    padding: 14px 16px;
-    text-align: left;
-  }
-  .skill-grid > .skill-card .logo {
-    grid-row: span 2;
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-  }
-  .skill-grid > .skill-card b {
-    align-self: end;
-  }
-  .skill-grid > .skill-card .skill-cat {
-    align-self: start;
-  }
-  .skill-grid .logo img {
-    width: 26px;
-    height: 26px;
-  }
-  .skill-grid .logo.pair img {
-    width: 18px;
-    height: 18px;
-  }
-  .skill-grid .logo.wide img {
-    width: 38px;
-    height: auto;
-  }
-  .skill-grid .logo.glyph svg {
-    width: 22px;
-    height: 22px;
-  }
+/* Each small card is one compact row: the logo on the left, the name and its category
+   stacked on the right. The skills then take about half the height and the list reads
+   like a list. (Phones use chips instead: see the 640px query below.) "Troubleshooting"
+   has a soft hyphen (&shy;) in index.html, so in a narrow tablet column it breaks as
+   "Trouble-shooting" instead of running out of its card. */
+.skill-grid > .skill-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 3px;
+  align-content: center;
+  padding: 14px 16px;
+  text-align: left;
+}
+.skill-grid > .skill-card .logo {
+  grid-row: span 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+.skill-grid > .skill-card b {
+  align-self: end;
+}
+.skill-grid > .skill-card .skill-cat {
+  align-self: start;
+}
+.skill-grid .logo img {
+  width: 26px;
+  height: 26px;
+}
+.skill-grid .logo.pair img {
+  width: 18px;
+  height: 18px;
+}
+.skill-grid .logo.wide img {
+  width: 38px;
+  height: auto;
+}
+.skill-grid .logo.glyph svg {
+  width: 22px;
+  height: 22px;
 }
 /* Each card carries its brand color in style="--brand: ..." (index.html). It tints the hover
    border, the glow under the logo and a soft light that follows the mouse: js/sections.js
@@ -1654,26 +1872,58 @@ a.contact-item:focus-visible {
     --cols: 3;
   }
 }
+/* Phones: every skill is a small chip (round logo + name) and the chips wrap like words,
+   so all 23 fit in a few short lines instead of 12 rows of cards. The category label is
+   left out here: the filter pills above already group them. */
 @media (max-width: 640px) {
   .skill-grid {
-    --cols: 2;
-    --gap: 10px;
+    --gap: 8px;
   }
   .skill-grid > .skill-card {
+    flex: 0 0 auto; /* a chip is as wide as its name */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
-    padding: 16px 10px 14px;
+    padding: 5px 14px 5px 5px;
+    border-radius: 999px;
   }
   .skill-grid > .skill-card .logo {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+  }
+  .skill-grid > .skill-card b {
+    align-self: center; /* the row layout above pins it to the bottom */
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .skill-grid > .skill-card .skill-cat {
+    display: none;
+  }
+  .skill-grid .logo img {
+    width: 19px;
+    height: 19px;
+  }
+  .skill-grid .logo.pair img {
+    width: 13px;
+    height: 13px;
+  }
+  .skill-grid .logo.wide img {
+    width: 26px;
+  }
+  .skill-grid .logo.glyph svg {
+    width: 16px;
+    height: 16px;
   }
 }
 
 /* ---------- 10. PROJECTS ---------- */
+/* Four projects: a 2 x 2 grid (3 columns would leave one card alone on the last row).
+   If you change the columns or the gap, update the `sizes` on the card images in index.html. */
 .proj-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 .proj-card {
@@ -1786,6 +2036,14 @@ a.contact-item:focus-visible {
     margin-inline: auto;
   }
 }
+/* Phones: the four cards are a swipe row (see "Swipe rows on phones" at the end of section
+   16). Cards in a row share one height, so every "View project" lines up at the bottom. */
+@media (max-width: 560px) {
+  .proj-body {
+    gap: 10px;
+    padding: 18px;
+  }
+}
 
 /* ---------- 11. EXPERIENCE TIMELINE ---------- */
 .timeline {
@@ -1896,6 +2154,53 @@ a.contact-item:focus-visible {
   .tl-item:nth-child(even) .tl-card {
     grid-column: 2;
   }
+  .tl-item + .tl-item {
+    margin-top: 14px;
+  }
+  .tl-card {
+    padding: 16px 18px;
+  }
+}
+/* Phones: a lighter "rail": no card boxes, just the line, the icons and the text beside
+   them. Calmer to read down one line, and shorter than eight padded boxes. */
+@media (max-width: 560px) {
+  .timeline::before {
+    left: 17px;
+  }
+  .tl-item {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .tl-item + .tl-item {
+    margin-top: 26px;
+  }
+  .tl-node {
+    width: 36px;
+    height: 36px;
+  }
+  .tl-node svg {
+    width: 16px;
+    height: 16px;
+  }
+  .tl-card,
+  .tl-card:hover {
+    padding: 7px 0 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+  /* The text now sits on the page itself, so the section's soft glow is left out here: in
+     Day it made the dates and school names too faint to read (3.2:1, AA needs 4.5:1). The
+     dates also use the stronger muted color. */
+  #experience .glow {
+    display: none;
+  }
+  .tl-date {
+    color: var(--muted);
+  }
+  .tl-org {
+    color: var(--cyan-on-page);
+  }
 }
 
 /* ---------- 12. PREVIEW OVERLAY ----------
@@ -1975,6 +2280,22 @@ a.contact-item:hover .ic {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+/* The Email row isn't one big link (it holds the Copy button), so the address link is
+   stretched over the whole row with an invisible ::after layer: tapping anywhere on the
+   row opens the mail app, like the other rows. The Copy button sits above that layer. */
+.contact-item {
+  position: relative;
+}
+a.ci-value::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.contact-item .iconbtn {
+  position: relative;
+  z-index: 1;
+}
 .form-card {
   display: flex;
   flex-direction: column;
@@ -2024,7 +2345,8 @@ a.contact-item:hover .ic {
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--field-bg);
-  font-size: 15px;
+  /* 16px, not less: iPhones zoom the whole page into any field with smaller text */
+  font-size: 16px;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
@@ -2209,8 +2531,49 @@ fieldset.field {
   }
 }
 @media (max-width: 520px) {
+  /* Email keeps its own full row (it has the Copy button). The other six become a
+     2-column grid of tiles with the icon and the name (GitHub, LinkedIn...): the handles
+     are long, so they are hidden on screen here but still read out by screen readers. */
+  .contact-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .contact-list > :first-child {
+    grid-column: 1 / -1;
+  }
+  .contact-item {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .contact-item .ic {
+    flex: none;
+    width: 36px;
+    height: 36px;
+  }
+  .contact-list > a.contact-item .ci-value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .contact-list > a.contact-item .ci-label {
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  /* The three topics as even full-width rows instead of ragged chips. */
+  .chips {
+    display: grid;
+  }
+  .chip span {
+    width: 100%;
+    padding-block: 11px;
+  }
   #ticket-form {
     grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
   .form-card {
     padding: 20px;
@@ -2331,28 +2694,92 @@ fieldset.field {
     grid-column: 1 / -1;
   }
 }
-/* Phones: everything in one column; the bottom bar puts "back to top" beside the text. */
+/* Phones: one centered column. The Explore links are even 3-column pill buttons and the
+   email is a pill too, so everything you can tap looks tappable (and is 44px tall);
+   "back to top" sits centered above the copyright. */
 @media (max-width: 560px) {
   .foot-main {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding-block: 44px 32px;
+    gap: 28px;
+    padding-block: 44px 28px;
+    text-align: center;
   }
+  .foot-brand p {
+    margin-inline: auto;
+  }
+  .foot-brand .foot-place,
+  .socials {
+    justify-content: center;
+  }
+  .foot-title {
+    margin-bottom: 12px;
+  }
+  /* Reading order, row by row: Home, About, Skills / Projects, Experience, Contact */
   .foot-links {
-    grid-template-rows: repeat(2, auto);
-    gap: 10px 28px;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    justify-content: stretch;
+    gap: 8px;
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  .foot-links a,
+  .foot-mail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .foot-links a:hover,
+  .foot-mail:hover {
+    border-color: var(--accent-line);
+  }
+  .foot-mail {
+    width: fit-content;
+    max-width: 100%;
+    margin: 14px auto 0;
+    padding-inline: 18px;
   }
   .foot-bottom {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
   }
-  .thanks {
-    grid-row: 2;
+  .copy {
+    margin-right: 0;
   }
   .to-top {
-    grid-column: 2;
-    grid-row: 1 / 3;
+    order: -1;
+    margin-bottom: 10px;
+  }
+}
+/* Touch screens wider than a phone (tablets): each footer link is a 44px-tall row (the
+   text alone is 17px, too small to hit with a thumb). The rows touch, so the list keeps
+   about the same look. (Phones use the pill buttons above, which are 44px already.) */
+@media (pointer: coarse) and (min-width: 561px) {
+  /* margin-top: the taller rows add space above the first link; this keeps "Explore"
+     as close to its links as "Connect" is to its icons. */
+  .foot-links {
+    row-gap: 0;
+    margin-top: -12px;
+  }
+  .foot-links a,
+  .foot-mail {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .foot-mail {
+    margin-top: 6px;
   }
 }
 
@@ -2545,8 +2972,20 @@ button.pp-cover:focus-visible .cert-hover {
 }
 .pp-body {
   display: grid;
+  /* minmax(0, 1fr): the column may shrink to the screen. Without it a grid column is at
+     least as wide as its widest content, and the sideways swipe rows (phones) pushed it
+     past the screen edge, cutting off the text on the right. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 64px;
   padding-block: 40px 110px;
+}
+/* "On this page" links are phones only (shown in the 560px query below). */
+.pp-jump {
+  display: none;
+}
+/* Jumping to a section stops below the floating navbar, not under it. */
+.pp-section {
+  scroll-margin-top: calc(var(--nav-h) + 28px);
 }
 .pp-section h2 {
   margin-bottom: 18px;
@@ -2767,14 +3206,243 @@ button.pp-cover:focus-visible .cert-hover {
   }
 }
 @media (max-width: 560px) {
+  .pp-hero {
+    padding-block: calc(var(--nav-h) + 36px) 28px;
+  }
+  .pp-body {
+    gap: 44px;
+    padding-block: 28px 72px;
+  }
+  .pp-section h2 {
+    margin-bottom: 14px;
+  }
+  .pp-text {
+    font-size: 15.5px;
+  }
+  /* "On this page": one row of section links under the cover (js/project-page.js). It runs
+     to the screen edges and scrolls sideways, so the cut-off last link shows there is more. */
+  .pp-jump {
+    display: flex;
+    gap: 8px;
+    margin: 18px -20px 0;
+    padding: 2px 20px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pp-jump::-webkit-scrollbar {
+    display: none;
+  }
+  .pp-jump a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  /* Lists without a box around every item (a stack of identical boxes reads as one long
+     wall). Numbered lists ("How it works") are a stepper: the numbers are joined by a line,
+     like the Journey Timeline. Bullet lists are plain rows with thin dividers. */
+  .pp-list {
+    gap: 0;
+  }
+  .pp-list li {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 15px;
+  }
+  .pp-list:not(.bullets) li {
+    padding: 2px 0 20px 46px;
+  }
+  .pp-list:not(.bullets) li:last-child {
+    padding-bottom: 0;
+  }
+  .pp-list:not(.bullets) li::before {
+    top: -1px;
+    left: 0;
+    width: 30px;
+    height: 30px;
+  }
+  .pp-list:not(.bullets) li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 34px;
+    bottom: 4px;
+    left: 14px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent-line);
+  }
+  .pp-list.bullets li {
+    padding: 13px 0 13px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pp-list.bullets li:last-child {
+    border-bottom: 0;
+  }
+  .pp-list.bullets li::before {
+    top: 22px;
+    left: 4px;
+    width: 8px;
+    height: 8px;
+  }
+  /* "Security in plain English" / "Under the hood": no box; each term is a small chip with
+     its meaning under it, rows split by thin lines. */
+  .sec-table,
+  .sec-table tbody {
+    display: block;
+  }
+  .sec-table {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .sec-table tr {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sec-table tr:last-child {
+    border-bottom: 0;
+  }
   .sec-table th,
   .sec-table td {
     display: block;
     width: auto;
+    padding: 0;
+    border: 0;
   }
   .sec-table th {
-    padding-bottom: 2px;
-    border-bottom: 0;
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    font-size: 12.5px;
+  }
+  .sec-table td {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+}
+
+/* ----- Swipe rows on phones (Core stack, Projects, a project's Challenges and Gallery) -----
+   On phones these lists of cards become one row you swipe sideways instead of screens of
+   scrolling. scroll-snap makes each swipe stop on a card; each card is 84% wide, so the
+   next one peeks in and shows there is more. Plain CSS scrolling, no JavaScript: it works
+   with touch, a trackpad and the keyboard (Tab to a link in a card scrolls it into view).
+   This block sits late in the file so it wins over each list's normal grid layout. */
+@media (max-width: 640px) {
+  :is(.core-grid, .proj-grid, .pp-grid-3, .gallery) {
+    display: flex;
+    gap: 12px;
+    max-width: none;
+    /* The row runs to the screen edges (-20px = the page gutter); the padding keeps the
+       first card lined up with the text and leaves room for the cards' shadows. */
+    margin-inline: -20px;
+    padding: 8px 20px 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  :is(.core-grid, .proj-grid, .pp-grid-3, .gallery)::-webkit-scrollbar {
+    display: none;
+  }
+  :is(.core-grid, .proj-grid, .pp-grid-3, .gallery) > * {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+  /* No fade-up inside a row: cards off to the side would be blank while you swipe them in. */
+  .reveal-on :is(.core-grid, .proj-grid) > .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+/* Two scroll-driven animations (modern CSS: the animation's progress is a scroll position,
+   set with animation-timeline, so it needs no JavaScript and never plays on its own).
+   Browsers without them get the plain rows above and no bar.
+   1. The bar under a row (.swipe-bar) fills up as you swipe, from one card's share
+      (--start, set in the HTML = 1 / number of cards) to full. timeline-scope lets the bar,
+      which sits next to the row and not inside it, follow the row's scroll.
+   2. Focus: the card you are on is full size and bright; its neighbours are a little
+      smaller and dimmer and grow as you swipe them in. view(inline) is a card's position
+      inside its row: a card snapped into place sits near 54% of that range (measured),
+      inside the full-size stretch of the keyframes. Off with reduced motion. */
+.swipe-bar {
+  display: none;
+}
+@supports (animation-timeline: scroll()) and (timeline-scope: --a) {
+  @media (max-width: 640px) {
+    :has(> :is(.core-grid, .proj-grid, .pp-grid-3, .gallery)) {
+      timeline-scope: --swipe;
+    }
+    :is(.core-grid, .proj-grid, .pp-grid-3, .gallery) {
+      scroll-timeline: --swipe inline;
+    }
+    .swipe-bar {
+      display: block;
+      width: 72px;
+      height: 4px;
+      margin: 2px auto 0;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .swipe-bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transform-origin: left;
+      animation: swipe-fill linear both;
+      animation-timeline: --swipe;
+    }
+    /* With the bar shown, the gap under the Core stack moves below the bar. */
+    .core-grid:has(+ .swipe-bar) {
+      margin-bottom: 0;
+    }
+    .core-grid + .swipe-bar {
+      margin-bottom: 48px;
+    }
+  }
+  @media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+    :is(.core-grid, .proj-grid, .pp-grid-3, .gallery) > * {
+      animation: swipe-focus linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes swipe-fill {
+  from {
+    scale: var(--start, 0.25) 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes swipe-focus {
+  0%,
+  100% {
+    scale: 0.94;
+    opacity: 0.55;
+  }
+  40%,
+  68% {
+    scale: 1;
+    opacity: 1;
   }
 }
 

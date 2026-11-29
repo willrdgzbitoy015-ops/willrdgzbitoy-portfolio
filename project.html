@@ -56,6 +56,15 @@
         }
         root.setAttribute('data-theme', theme)
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        // Page changes use a view transition (cross-fade, and a project card grows into the
+        // project page's cover; css/styles.css section 2). Only on a served site: on a page
+        // opened by double-click (file://) Chrome starts the transition, then cancels it and
+        // logs an error, so there the pages simply change.
+        if (location.protocol !== 'file:') {
+          var optIn = document.createElement('style')
+          optIn.textContent = '@view-transition { navigation: auto; }'
+          document.head.appendChild(optIn)
+        }
         // Was the page opened with Refresh (F5)? The browser notes how each page was reached.
         var nav = window.performance && performance.getEntriesByType
           ? performance.getEntriesByType('navigation')[0]
@@ -65,24 +74,24 @@
       })()
     </script>
 
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026-11-26q" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026-11-30e" />
     <!--
       CACHE VERSION: the "?v=..." after each CSS and JS file. Browsers keep old copies of
       these files; a new version text forces them to fetch the new ones. After changing
       any CSS or JS, change the version in BOTH index.html and project.html.
     -->
-    <link rel="stylesheet" href="css/fonts.css?v=2026-11-26q" />
-    <link rel="stylesheet" href="css/styles.css?v=2026-11-26q" />
+    <link rel="stylesheet" href="css/fonts.css?v=2026-11-30e" />
+    <link rel="stylesheet" href="css/styles.css?v=2026-11-30e" />
 
     <!--
       Scripts. "defer" = download now, run in this order after the HTML is read.
       Data first, then the code that uses it.
     -->
-    <script defer src="js/data/projects.js?v=2026-11-26q"></script>
-    <script defer src="js/core.js?v=2026-11-26q"></script>
-    <script defer src="js/layout.js?v=2026-11-26q"></script>
-    <script defer src="js/lightbox.js?v=2026-11-26q"></script>
-    <script defer src="js/project-page.js?v=2026-11-26q"></script>
+    <script defer src="js/data/projects.js?v=2026-11-30e"></script>
+    <script defer src="js/core.js?v=2026-11-30e"></script>
+    <script defer src="js/layout.js?v=2026-11-30e"></script>
+    <script defer src="js/lightbox.js?v=2026-11-30e"></script>
+    <script defer blocking="render" src="js/project-page.js?v=2026-11-30e"></script>
   </head>
 
   <body data-page="project">

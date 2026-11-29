@@ -56,6 +56,15 @@
         }
         root.setAttribute('data-theme', theme)
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        // Page changes use a view transition (cross-fade, and a project card grows into the
+        // project page's cover; css/styles.css section 2). Only on a served site: on a page
+        // opened by double-click (file://) Chrome starts the transition, then cancels it and
+        // logs an error, so there the pages simply change.
+        if (location.protocol !== 'file:') {
+          var optIn = document.createElement('style')
+          optIn.textContent = '@view-transition { navigation: auto; }'
+          document.head.appendChild(optIn)
+        }
         // Was the page opened with Refresh (F5)? The browser notes how each page was reached.
         var nav = window.performance && performance.getEntriesByType
           ? performance.getEntriesByType('navigation')[0]
@@ -81,27 +90,27 @@
       fetchpriority="high"
     />
 
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026-11-26q" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026-11-30e" />
     <!--
       CACHE VERSION: the "?v=..." after each CSS and JS file. Browsers keep old copies of
       these files; a new version text forces them to fetch the new ones. After changing
       any CSS or JS, change the version in BOTH index.html and project.html.
     -->
-    <link rel="stylesheet" href="css/fonts.css?v=2026-11-26q" />
-    <link rel="stylesheet" href="css/styles.css?v=2026-11-26q" />
+    <link rel="stylesheet" href="css/fonts.css?v=2026-11-30e" />
+    <link rel="stylesheet" href="css/styles.css?v=2026-11-30e" />
 
     <!--
       Scripts. "defer" = download now, run in this order after the HTML is read.
       Data first, then the code that uses it.
     -->
-    <script defer src="js/data/projects.js?v=2026-11-26q"></script>
-    <script defer src="js/core.js?v=2026-11-26q"></script>
-    <script defer src="js/layout.js?v=2026-11-26q"></script>
-    <script defer src="js/lightbox.js?v=2026-11-26q"></script>
-    <script defer src="js/sections.js?v=2026-11-26q"></script>
-    <script defer src="js/contact.js?v=2026-11-26q"></script>
-    <script defer src="js/data/aura-points.js?v=2026-11-26q"></script>
-    <script defer src="js/aura.js?v=2026-11-26q"></script>
+    <script defer src="js/data/projects.js?v=2026-11-30e"></script>
+    <script defer src="js/core.js?v=2026-11-30e"></script>
+    <script defer src="js/layout.js?v=2026-11-30e"></script>
+    <script defer src="js/lightbox.js?v=2026-11-30e"></script>
+    <script defer src="js/sections.js?v=2026-11-30e"></script>
+    <script defer src="js/contact.js?v=2026-11-30e"></script>
+    <script defer src="js/data/aura-points.js?v=2026-11-30e"></script>
+    <script defer src="js/aura.js?v=2026-11-30e"></script>
   </head>
 
   <body>
@@ -231,20 +240,27 @@
               and build web and mobile systems that make everyday tasks faster and easier.
             </p>
 
+            <!-- Desktop: Download CV, Contact Me, GitHub, LinkedIn. Phones: "See my work" (.hero-work,
+                 phones only) is the main button, then Download CV and Contact Me; GitHub and
+                 LinkedIn (.hero-social) are left to the Contact section and footer there. -->
             <div class="hero-cta">
+              <a class="btn btn-primary hero-work" href="#projects">
+                <span>See my work</span>
+                <svg aria-hidden="true"><use href="#i-arrow-right" /></svg>
+              </a>
               <button class="btn btn-primary" type="button" data-resume>
                 <svg aria-hidden="true"><use href="#i-download" /></svg>
                 <span>Download CV</span>
               </button>
-              <a class="btn btn-ghost" href="https://github.com/willrdgzbitoy015-ops" target="_blank" rel="noopener">
-                <svg aria-hidden="true"><use href="#i-github" /></svg>GitHub
-              </a>
-              <a class="btn btn-ghost" href="https://www.linkedin.com/in/will-bitoy-637305417/" target="_blank" rel="noopener">
-                <svg aria-hidden="true"><use href="#i-linkedin" /></svg>LinkedIn
-              </a>
               <a class="btn btn-ghost" href="#contact">
                 <svg aria-hidden="true"><use href="#i-mail" /></svg>
                 <span>Contact Me</span>
+              </a>
+              <a class="btn btn-ghost hero-social" href="https://github.com/willrdgzbitoy015-ops" target="_blank" rel="noopener">
+                <svg aria-hidden="true"><use href="#i-github" /></svg><span>GitHub</span>
+              </a>
+              <a class="btn btn-ghost hero-social" href="https://www.linkedin.com/in/will-bitoy-637305417/" target="_blank" rel="noopener">
+                <svg aria-hidden="true"><use href="#i-linkedin" /></svg><span>LinkedIn</span>
               </a>
             </div>
           </div>
@@ -326,13 +342,6 @@
                 I'm Will, a 3rd-year BSIT student from Palompon, Leyte. I learn by breaking things and
                 fixing them, and I build websites and apps that make everyday tasks faster and easier.
               </p>
-              <!-- The Tagalog phrase carries lang="tl", so screen readers pronounce it as Tagalog. -->
-              <p>
-                My rule is simple: <em lang="tl">wala nang papel-papel</em> (no more paperwork). Fine
-                records on paper? Not anymore. That's how SmartFine was born: QR scans, instant notices
-                and GCash payments instead of paper.
-              </p>
-              <p>Fun fact: I can fix your PC and teach you HTML (How to make Lumpia).</p>
 
               <div class="info-list">
                 <article class="info-card">
@@ -408,8 +417,8 @@
                 <span class="logo"><img src="images/logos/javascript.svg" alt="" width="30" height="30" loading="lazy" decoding="async" /></span>
                 <div><h4>JavaScript</h4><span class="skill-cat">Language</span></div>
               </div>
-              <p>The interactive parts of the POS, and this whole website with no framework.</p>
-              <p class="used">Used in <a href="project.html?p=underground">Underground Apparel POS</a></p>
+              <p>A budget web app and this whole website with no framework, plus the POS's interactive parts.</p>
+              <p class="used">Used in <a href="project.html?p=radabadi">RadaBadi</a> <a href="project.html?p=underground">Underground Apparel POS</a></p>
             </li>
             <li class="skill-card core-card reveal" style="--brand: #777bb4">
               <div class="core-top">
@@ -432,8 +441,8 @@
                 <span class="logo pair"><img src="images/logos/html5.svg" alt="" width="21" height="21" loading="lazy" decoding="async" /><img src="images/logos/css3.svg" alt="" width="21" height="21" loading="lazy" decoding="async" /></span>
                 <div><h4>HTML and CSS</h4><span class="skill-cat">Frontend</span></div>
               </div>
-              <p>Pages for the POS and a client website, and this site's Day and Night themes.</p>
-              <p class="used">Used in <a href="project.html?p=underground">Underground Apparel POS</a> <a href="project.html?p=rubens">Ruben's Photography</a></p>
+              <p>Pages for the POS, a budget app and a client website, plus this site's two themes.</p>
+              <p class="used">Used in <a href="project.html?p=underground">Underground Apparel POS</a> <a href="project.html?p=radabadi">RadaBadi</a> <a href="project.html?p=rubens">Ruben's Photography</a></p>
             </li>
             <li class="skill-card core-card reveal" style="--brand: #3178c6">
               <div class="core-top">
@@ -444,6 +453,8 @@
               <p class="used">Used in <a href="project.html?p=rubens">Ruben's Photography</a></p>
             </li>
           </ul>
+          <!-- Phones only: a bar that fills as you swipe the row above (CSS section 16). --start = 1/6 cards. -->
+          <div class="swipe-bar" aria-hidden="true" style="--start: 0.167"><span></span></div>
 
           <div class="block-head reveal">
             <h3>More tools and skills</h3>
@@ -481,7 +492,7 @@
             <li class="skill-card reveal" data-cat="creative" style="--brand: #9999ff"><span class="logo"><img src="images/logos/after-effects.svg" alt="" width="30" height="30" loading="lazy" decoding="async" /></span><b>After Effects</b><span class="skill-cat">Creative</span></li>
             <li class="skill-card reveal" data-cat="creative" style="--brand: #ed1c24"><span class="logo wide"><img src="images/logos/virtualdj.svg" alt="" width="44" height="44" loading="lazy" decoding="async" /></span><b>Virtual DJ</b><span class="skill-cat">Creative</span></li>
             <li class="skill-card reveal" data-cat="beyond"><span class="logo glyph"><svg aria-hidden="true"><use href="#i-cpu" /></svg></span><b>PC assembly</b><span class="skill-cat">Beyond code</span></li>
-            <li class="skill-card reveal" data-cat="beyond"><span class="logo glyph"><svg aria-hidden="true"><use href="#i-wrench" /></svg></span><b>Troubleshooting</b><span class="skill-cat">Beyond code</span></li>
+            <li class="skill-card reveal" data-cat="beyond"><span class="logo glyph"><svg aria-hidden="true"><use href="#i-wrench" /></svg></span><b>Trouble&shy;shooting</b><span class="skill-cat">Beyond code</span></li>
             <li class="skill-card reveal" data-cat="beyond"><span class="logo glyph"><svg aria-hidden="true"><use href="#s-network" /></svg></span><b>Networking basics</b><span class="skill-cat">Beyond code</span></li>
             <li class="skill-card reveal" data-cat="beyond"><span class="logo glyph"><svg aria-hidden="true"><use href="#s-cooking" /></svg></span><b>Cooking</b><span class="skill-cat">Beyond code</span></li>
             <li class="skill-card reveal" data-cat="beyond"><span class="logo glyph"><svg aria-hidden="true"><use href="#i-users" /></svg></span><b>Team collaboration</b><span class="skill-cat">Beyond code</span></li>
@@ -499,13 +510,18 @@
             <p class="sec-sub">Systems and sites I've built, from a mobile app to a client website.</p>
           </header>
 
-          <!-- Each whole card is one link to that project's own page (project.html?p=<id>). -->
+          <!--
+            Each whole card is one link to that project's own page (project.html?p=<id>).
+            srcset + sizes: the browser picks the 800 or 1200 px picture. "sizes" tells it how wide
+            the card shows (a swipe row on phones, one column up to 960px, two columns above), so a
+            sharp screen gets the 1200 px file and a normal one saves data with the 800 px file.
+          -->
           <div class="proj-grid">
             <article class="proj-card reveal">
               <a class="proj-link" href="project.html?p=smartfine">
                 <div class="proj-thumb thumb-shot" aria-hidden="true">
                   <span class="proj-tag">Mobile app</span>
-                  <img src="images/smartfine-overview-800.webp" width="800" height="500" alt="" loading="lazy" decoding="async" />
+                  <img src="images/smartfine-overview-800.webp" srcset="images/smartfine-overview-800.webp 800w, images/smartfine-overview-1200.webp 1200w" sizes="(max-width: 640px) calc(84vw - 34px), (max-width: 960px) min(560px, 100vw - 40px), min(569px, 50vw - 31px)" width="800" height="500" alt="" loading="lazy" decoding="async" />
                 </div>
                 <div class="proj-body">
                   <h3>SmartFine</h3>
@@ -522,7 +538,7 @@
               <a class="proj-link" href="project.html?p=underground">
                 <div class="proj-thumb thumb-shot" aria-hidden="true">
                   <span class="proj-tag">Web system</span>
-                  <img src="images/pos-sale-800.webp" width="800" height="500" alt="" loading="lazy" decoding="async" />
+                  <img src="images/pos-sale-800.webp" srcset="images/pos-sale-800.webp 800w, images/pos-sale-1200.webp 1200w" sizes="(max-width: 640px) calc(84vw - 34px), (max-width: 960px) min(560px, 100vw - 40px), min(569px, 50vw - 31px)" width="800" height="500" alt="" loading="lazy" decoding="async" />
                 </div>
                 <div class="proj-body">
                   <h3>Underground Apparel POS</h3>
@@ -539,7 +555,7 @@
               <a class="proj-link" href="project.html?p=rubens">
                 <div class="proj-thumb thumb-shot" aria-hidden="true">
                   <span class="proj-tag">Client website</span>
-                  <img src="images/rubens-home-800.webp" width="800" height="500" alt="" loading="lazy" decoding="async" />
+                  <img src="images/rubens-home-800.webp" srcset="images/rubens-home-800.webp 800w, images/rubens-home-1200.webp 1200w" sizes="(max-width: 640px) calc(84vw - 34px), (max-width: 960px) min(560px, 100vw - 40px), min(569px, 50vw - 31px)" width="800" height="500" alt="" loading="lazy" decoding="async" />
                 </div>
                 <div class="proj-body">
                   <h3>Ruben's Photography</h3>
@@ -551,7 +567,26 @@
                 </div>
               </a>
             </article>
+
+            <article class="proj-card reveal">
+              <a class="proj-link" href="project.html?p=radabadi">
+                <div class="proj-thumb thumb-shot" aria-hidden="true">
+                  <span class="proj-tag">Web app</span>
+                  <img src="images/radabadi-phone-800.webp" srcset="images/radabadi-phone-800.webp 800w, images/radabadi-phone-1200.webp 1200w" sizes="(max-width: 640px) calc(84vw - 34px), (max-width: 960px) min(560px, 100vw - 40px), min(569px, 50vw - 31px)" width="800" height="500" alt="" loading="lazy" decoding="async" />
+                </div>
+                <div class="proj-body">
+                  <h3>RadaBadi</h3>
+                  <p>A simple web app that tells students how much they can safely spend today, so their baon lasts until the next one arrives.</p>
+                  <ul class="tags">
+                    <li>HTML and CSS</li><li>JavaScript</li><li>localStorage</li>
+                  </ul>
+                  <span class="proj-more"><span>View project</span><svg aria-hidden="true"><use href="#i-arrow-right" /></svg></span>
+                </div>
+              </a>
+            </article>
           </div>
+          <!-- Phones only: fills as you swipe the cards above. --start = 1/4 cards. -->
+          <div class="swipe-bar" aria-hidden="true" style="--start: 0.25"><span></span></div>
         </div>
       </section>
 
@@ -561,42 +596,14 @@
         <div class="wrap">
           <header class="sec-head reveal">
             <h2 id="experience-title">Journey Timeline</h2>
-            <p class="sec-sub">The schooling, training, projects and roles that shaped what I do.</p>
+            <p class="sec-sub">The schooling, awards, training and roles that shaped what I do.</p>
           </header>
 
-          <!-- Newest first. On wide screens the cards alternate left and right of the line. -->
+          <!--
+            Newest first. On wide screens the cards alternate left and right of the line.
+            Only school, awards, certificates and roles go here; projects have their own section.
+          -->
           <ol class="timeline">
-            <li class="tl-item reveal">
-              <span class="tl-node" aria-hidden="true"><svg><use href="#i-globe" /></svg></span>
-              <article class="tl-card">
-                <p class="tl-date">Nov 2026</p>
-                <h3>Ruben's Photography website</h3>
-                <p class="tl-org">Client website · Solo</p>
-                <p>A one-page showcase site for a photographer in Palompon.</p>
-                <ul class="tags"><li>Astro</li><li>Tailwind CSS</li></ul>
-              </article>
-            </li>
-            <li class="tl-item reveal">
-              <span class="tl-node" aria-hidden="true"><svg><use href="#i-phone" /></svg></span>
-              <article class="tl-card">
-                <p class="tl-date">Oct 2026</p>
-                <h3>SmartFine working prototype</h3>
-                <p class="tl-org">Application Development + Information Assurance and Security 1</p>
-                <p>A mobile app with a web version that replaces paper fine records in schools.</p>
-                <ul class="tags"><li>React Native</li><li>SQLite</li></ul>
-              </article>
-            </li>
-            <li class="tl-item reveal">
-              <span class="tl-node" aria-hidden="true"><svg><use href="#i-users" /></svg></span>
-              <article class="tl-card">
-                <p class="tl-date">2026</p>
-                <h3>Underground Apparel POS</h3>
-                <p class="tl-org">Team of 2</p>
-                <p>A point-of-sale and business system for a clothing shop, built with a classmate.</p>
-                <ul class="tags"><li>PHP 8</li><li>SQLite</li></ul>
-              </article>
-            </li>
-            <!-- NC II came first (before the POS), so it sits below it in this newest-first list. -->
             <li class="tl-item reveal">
               <span class="tl-node" aria-hidden="true"><svg><use href="#i-award" /></svg></span>
               <article class="tl-card">
@@ -605,6 +612,15 @@
                 <p class="tl-org">TESDA</p>
                 <p>Assembling, setting up and troubleshooting computers, plus networking.</p>
                 <ul class="tags"><li>Hardware</li><li>Networking</li></ul>
+              </article>
+            </li>
+            <li class="tl-item reveal">
+              <span class="tl-node" aria-hidden="true"><svg><use href="#i-award" /></svg></span>
+              <article class="tl-card">
+                <p class="tl-date">2024 – 2025</p>
+                <h3>Dean's Lister</h3>
+                <p class="tl-org">Western Leyte College</p>
+                <p>1st year of BS Information Technology.</p>
               </article>
             </li>
             <li class="tl-item reveal">
