@@ -2611,14 +2611,21 @@ fieldset.field {
   color: var(--muted);
   font-size: 15px;
 }
+/* "Palompon, Leyte, Philippines" opens Google Maps, like the location in About and Contact. */
 .foot-brand .foot-place {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: fit-content;
   margin-top: 16px;
   color: var(--cyan);
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
+}
+.foot-brand .foot-place:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .foot-place svg,
 .foot-mail svg {
@@ -2710,6 +2717,11 @@ fieldset.field {
   .foot-brand .foot-place,
   .socials {
     justify-content: center;
+  }
+  /* The Maps link: centered, and 44px tall for a thumb */
+  .foot-brand .foot-place {
+    min-height: 44px;
+    margin: 8px auto 0;
   }
   .foot-title {
     margin-bottom: 12px;
